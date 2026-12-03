@@ -5,6 +5,14 @@
     "author": "Tinh",
     "note": "Chi chua tham so chay va duong dan tep. Tuyet doi KHONG luu khoa bi mat hay mat khau tai day."
   },
+  "application": {
+    "name": "Nhom5_DT11",
+    "version": "1.0.0"
+  },
+  "signature": {
+    "algorithm": "ECDSA",
+    "hash_algorithm": "SHA256"
+  },
   "crypto": {
     "default_curve": "SECP256R1",
     "supported_curves": ["SECP256R1", "SECP384R1", "SECP256K1"],
@@ -14,14 +22,23 @@
   },
   "paths": {
     "demo_keys_dir": "data/demo_keys",
-    "private_key_file": "data/demo_keys/private_key.pem",
-    "public_key_file": "data/demo_keys/public_key.pem",
+    "private_key": "data/demo_keys/demo_private.pem",
+    "public_key": "data/demo_keys/demo_public.pem",
+    "private_key_file": "data/demo_keys/demo_private.pem",
+    "public_key_file": "data/demo_keys/demo_public.pem",
     "keys_warning_file": "data/demo_keys/README_KEYS.txt",
     "sample_files_dir": "data/sample_files",
+    "sample_file": "data/sample_doc.txt",
     "default_sample_file": "data/sample_files/sample_document.txt",
     "evidence_dir": "evidence",
     "attack_defense_proof": "evidence/attack_defense_proof.txt",
-    "benchmark_results": "evidence/benchmark_results.txt"
+    "benchmark_results": "evidence/benchmark_results.txt",
+    "test_cases": "tests/test_cases.py",
+    "test_vectors": "tests/test_vectors.json"
+  },
+  "options": {
+    "debug": true,
+    "use_demo_keys": true
   },
   "demo": {
     "msg1_default": "Hop dong so 01 - Chuyen nhuong tai san tri gia 500 trieu VND",
