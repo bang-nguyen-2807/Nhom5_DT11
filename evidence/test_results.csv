@@ -1,0 +1,14 @@
+Test_ID,Scenario,Expected,Actual,Status
+TC01,Ký và xác minh tệp văn bản hợp lệ,True,True,PASS
+TC02,Đối chiếu Test Vector chuẩn RFC 6979,True,True,PASS
+TC03,Sửa nội dung tệp sau khi ký (thêm 1 byte),False,False,PASS
+TC04,Xác minh bằng khóa công khai sai (đổi khóa),False,False,PASS
+TC05,Trùng nonce k -> Khôi phục khóa bí mật d,0x1c3a1d5e7f091122...,0x1c3a1d5e7f091122...,PASS
+TC06,Đầu vào biên: Tệp rỗng (0 byte),True,True,PASS
+TC07,Đầu vào biên: Tệp lớn (5 MB),True,True,PASS
+TC08,Đầu vào lỗi: Chữ ký hỏng / rỗng / None,False (Không crash),False/False/False,PASS
+TC09,Đầu vào lỗi: Tệp không tồn tại,InputError (không crash),InputError,PASS
+TC10,Đầu vào lỗi: Khóa công khai PEM không hợp lệ,InputError (không crash),InputError,PASS
+TC11,Sau phòng thủ: Mỗi chữ ký dùng nonce CSPRNG riêng,"Hai chữ ký hợp lệ, không phát hiện trùng nonce","valid=True, duplicates=[]",PASS
+TC12,Vector chuẩn NIST SHA-256 cho chuỗi 'abc',ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad,ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad,PASS
+TC13,Đầu vào biên: Tệp vượt giới hạn kích thước,InputError,InputError,PASS
