@@ -1,28 +1,4 @@
 #!/usr/bin/env python3
-
-
-import json
-from pathlib import Path
-
-# Xác định thư mục gốc của dự án
-BASE_DIR = Path(__file__).resolve().parent.parent
-
-# Đọc file cấu hình
-CONFIG_FILE = BASE_DIR / "config" / "settings.json"
-
-with open(CONFIG_FILE, "r", encoding="utf-8") as file:
-    CONFIG = json.load(file)
-
-# Lấy các đường dẫn từ file cấu hình
-PATHS = {
-    name: BASE_DIR / path
-    for name, path in CONFIG["paths"].items()
-}
-
-print("Đã tải cấu hình thành công!")
-print("Thuật toán:", CONFIG["signature"]["algorithm"])
-print("Khóa công khai:", PATHS["public_key"])
-
 """DT11 - Công cụ ký và xác minh tệp bằng ECDSA (P-256, SHA-256).
 
 Dùng thư viện `cryptography`, không tự cài đặt thuật toán.
