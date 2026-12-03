@@ -1,0 +1,17 @@
+CONG HOA XA HOI CHU NGHIA VIET NAM
+Doc lap - Tu do - Hanh phuc
+--------------------------------------------------
+
+BIEN BAN XAC NHAN GIAO DICH THU NGHIEM
+Ma tai lieu: DOC-2026-DT11-001
+Ngay lap: 03/12/2026
+Don vi thuc hien: Nhom 5 - Lop Hoc phan An toan Thong tin (31221010)
+
+Noi dung van ban:
+Day la tep van ban mau phuc vu do an ket thuc hoc phan De tai 11:
+"Chu ky so cho van ban va loi tai dung nonce trong ECDSA".
+Van ban nay khong chua mat khau that hay du lieu ca nhan nhay cam.
+Moi thay doi du chi 1 byte tren noi dung tep nay deu se lam qua trinh xac minh chu ky so that bai.
+
+Dai dien ben ky:
+Nhom 5 - Sinh vien CNTT
