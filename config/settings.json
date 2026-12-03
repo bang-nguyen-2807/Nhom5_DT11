@@ -1,0 +1,26 @@
+
+{
+    "application": {
+        "name": "Nhom5_DT11",
+        "version": "1.0.0"
+    },
+
+    "signature": {
+        "algorithm": "ECDSA",
+        "hash_algorithm": "SHA256"
+    },
+
+    "paths": {
+        "private_key": "data/demo_keys/demo_private.pem",
+        "public_key": "data/demo_keys/demo_public.pem",
+        "sample_file": "data/sample_doc.txt",
+        "evidence_dir": "evidence",
+        "test_cases": "tests/test_cases.py",
+        "test_vectors": "tests/test_vectors.json"
+    },
+
+    "options": {
+        "debug": true,
+        "use_demo_keys": true
+    }
+}
