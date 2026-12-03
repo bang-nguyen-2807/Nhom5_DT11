@@ -1,4 +1,5 @@
 import csv
+import hashlib
 import json
 import os
 import sys
@@ -15,6 +16,9 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 SRC_DIR = ROOT_DIR / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
+
+import main as app_main  # noqa: E402
+import nonce_recovery as nonce_demo  # noqa: E402
 
 
 def sign_data(private_key, data: bytes) -> bytes:
@@ -273,6 +277,111 @@ class TestDigitalSignatureSuite(unittest.TestCase):
             all_rejected,
         )
         self.assertTrue(all_rejected, "Tất cả đầu vào lỗi phải trả về False an toàn.")
+
+    def test_09_missing_input_file_safe_error(self):
+        """TC09: Tệp không tồn tại phải báo InputError có kiểm soát."""
+        missing_path = Path(self.temp_dir.name) / "khong_ton_tai.txt"
+        raised = False
+        try:
+            app_main.read_bytes(str(missing_path), "tệp đầu vào")
+        except app_main.InputError:
+            raised = True
+
+        self.log_result(
+            "TC09",
+            "Đầu vào lỗi: Tệp không tồn tại",
+            "InputError (không crash)",
+            "InputError" if raised else "Không phát sinh lỗi",
+            raised,
+        )
+        self.assertTrue(raised, "Tệp không tồn tại phải bị từ chối an toàn.")
+
+    def test_10_invalid_public_pem_safe_error(self):
+        """TC10: Khóa công khai không phải PEM phải bị từ chối an toàn."""
+        invalid_key = Path(self.temp_dir.name) / "invalid_public.pem"
+        invalid_key.write_text("day khong phai khoa PEM", encoding="utf-8")
+        raised = False
+        try:
+            app_main.load_public_key(str(invalid_key))
+        except app_main.InputError:
+            raised = True
+
+        self.log_result(
+            "TC10",
+            "Đầu vào lỗi: Khóa công khai PEM không hợp lệ",
+            "InputError (không crash)",
+            "InputError" if raised else "Không phát sinh lỗi",
+            raised,
+        )
+        self.assertTrue(raised, "PEM không hợp lệ phải bị từ chối an toàn.")
+
+    def test_11_distinct_nonce_prevents_reuse_detection(self):
+        """TC11: Hai nonce CSPRNG riêng phải không bị nhận diện là trùng nonce."""
+        private_key, public_key = nonce_demo.generate_keypair(nonce_demo.SECP256R1)
+        signature_1 = nonce_demo.sign_ecdsa(
+            "Thong diep phong thu 1", private_key, nonce_demo.SECP256R1
+        )
+        signature_2 = nonce_demo.sign_ecdsa(
+            "Thong diep phong thu 2", private_key, nonce_demo.SECP256R1
+        )
+        while signature_2.r == signature_1.r:
+            signature_2 = nonce_demo.sign_ecdsa(
+                "Thong diep phong thu 2", private_key, nonce_demo.SECP256R1
+            )
+
+        duplicates = nonce_demo.detect_nonce_reuse([signature_1, signature_2])
+        both_valid = nonce_demo.verify_ecdsa(
+            "Thong diep phong thu 1", signature_1, public_key, nonce_demo.SECP256R1
+        ) and nonce_demo.verify_ecdsa(
+            "Thong diep phong thu 2", signature_2, public_key, nonce_demo.SECP256R1
+        )
+        defended = both_valid and duplicates == []
+
+        self.log_result(
+            "TC11",
+            "Sau phòng thủ: Mỗi chữ ký dùng nonce CSPRNG riêng",
+            "Hai chữ ký hợp lệ, không phát hiện trùng nonce",
+            f"valid={both_valid}, duplicates={duplicates}",
+            defended,
+        )
+        self.assertTrue(defended, "Nonce riêng phải chặn điều kiện của tấn công tái dùng.")
+
+    def test_12_nist_sha256_known_answer(self):
+        """TC12: Đối chiếu SHA-256('abc') theo NIST FIPS 180-4."""
+        expected = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        actual = hashlib.sha256(b"abc").hexdigest()
+        matched = actual == expected
+        self.log_result(
+            "TC12",
+            "Vector chuẩn NIST SHA-256 cho chuỗi 'abc'",
+            expected,
+            actual,
+            matched,
+        )
+        self.assertEqual(actual, expected)
+
+    def test_13_file_over_configured_limit(self):
+        """TC13: Tệp vượt giới hạn cấu hình phải bị từ chối."""
+        oversized = Path(self.temp_dir.name) / "oversized.bin"
+        oversized.write_bytes(b"1234")
+        old_limit = app_main.MAX_FILE_SIZE
+        app_main.MAX_FILE_SIZE = 3
+        raised = False
+        try:
+            app_main.read_bytes(str(oversized), "tệp quá lớn")
+        except app_main.InputError:
+            raised = True
+        finally:
+            app_main.MAX_FILE_SIZE = old_limit
+
+        self.log_result(
+            "TC13",
+            "Đầu vào biên: Tệp vượt giới hạn kích thước",
+            "InputError",
+            "InputError" if raised else "Không phát sinh lỗi",
+            raised,
+        )
+        self.assertTrue(raised, "Tệp vượt giới hạn phải bị từ chối.")
 
 
 if __name__ == "__main__":
