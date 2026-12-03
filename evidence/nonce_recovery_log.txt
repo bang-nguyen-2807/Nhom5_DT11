@@ -1,0 +1,62 @@
+MO PHONG TAN CONG TAI DUNG NONCE TRONG ECDSA (REUSED NONCE ATTACK)
+Curve su dung          : secp256r1
+Khoa bi mat goc (d)    : 0x3ddc4a24f9b5e6e69d61df5c32b89e00b6ec1cdfbd8a30c99f9db81524025d2a
+Khoa cong khai Q.x     : 0x4b189948009bfe572155a3518907fcca639d2591e0e936024eeca11d4b61cf67
+Khoa cong khai Q.y     : 0x44a1379731d11eaaedb9eb87994b062479a58ad23e9e216adf1e2544e53bfaa4
+Nonce bi tai dung (k)  : 0xe5a29c5f9d5974ddfb04706be9e3826396362a475b45c61bb30ab84f5014fa9b
+
+Xac minh chu ky 1      : HOP LE
+Xac minh chu ky 2      : HOP LE
+Phat hien trung nonce  : CO (r1 == r2)
+Khop nonce k khoi phuc : True
+Khop khoa bi mat d     : True
+
+Chung minh khai thac (gia mao chu ky thu 3 bang khoa d da khoi phuc):
+  - Thong diep gia mao : Giao dich GIA MAO #003: Chuyen 999.000.000 VND cho ke tan cong
+  - Chu ky gia mao (r) : 0xbb43e021819d37956a1a46d68ed4882282fc2f90a35ba52914e28b0e6b3f3357
+  - Chu ky gia mao (s) : 0x35cfe3ba88da3a2dfa651339ff96a5d5c80e7954154ed6e7fc614851948f159f
+  - Xac minh voi Q goc : THANH CONG (CHAP NHAN CHU KY GIA MAO)
+
+==============================================================================
+LOI GIAI TOAN HOC: KHOI PHUC NONCE (k) VA KHOA BI MAT (d) TU ECDSA REUSED NONCE
+==============================================================================
+Duong cong (Curve) : secp256r1
+Bac nhom sinh (n)  : 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551
+                   = 115792089210356248762697446949407573529996955224135760342422259061068512044369
+
+[1] Du lieu dau vao tu hai chu ky co cung gia tri r:
+  - Thong diep m1  : Giao dich #001: Chuyen 1.000.000 VND tu tai khoan A sang B
+  - Thong diep m2  : Giao dich #002: Chuyen 5.000.000 VND tu tai khoan A sang C
+  - r  = x(k*G) mod n = 0xba7ef9690b7dc316a8beeecc9e72c87beef7356d071e34866366f3d43965caf4
+  - z1 = H(m1)        = 0xf27ff74bbdf189c116a8cc41bacdd91974a3c1b916e3395774772c070446e6d2
+  - s1                = 0x1fba63ebdcc19d07df693c21a95da13cc3c86335453592d35188dccb757e1889
+  - z2 = H(m2)        = 0x2ad655952da3af5484064b24270f0de8f766df0caaba42e928abd90f0f4e2df9
+  - s2                = 0xfad7b2232250d846263c0d65c8b4ee5219bc3de8c95f9329031e4cdb8202d0f2
+
+[2] Thiet lap he phuong trinh ECDSA (cung nonce k => cung r):
+  Phuong trinh (1): s1 * k ≡ z1 + r * d  (mod n)
+  Phuong trinh (2): s2 * k ≡ z2 + r * d  (mod n)
+
+[3] Buoc 1 - Khu r*d de tim nonce k:
+  Lay (1) tru (2) theo modulo n:
+    (s1 - s2) * k ≡ (z1 - z2)  (mod n)
+    => k ≡ (z1 - z2) * (s1 - s2)^(-1)  (mod n)
+  - (z1 - z2) mod n      = 0xc7a9a1b6904dda6c92a2811d93becb307d3ce2ac6c28f66e4bcb52f7f4f8b8d9
+  - (s1 - s2) mod n      = 0x24e2b1c7ba70c4c2b92d2ebbe0a8b2ea66f31ffa22ed9e2f42245ab2efde6ce8
+  - (s1 - s2)^(-1) mod n = 0xb3a3fab22d23e514e91c0cd4adf708508b2a91e173f632e87fadc9f3084ea245
+  => k khoi phuc         = 0xe5a29c5f9d5974ddfb04706be9e3826396362a475b45c61bb30ab84f5014fa9b
+                         = 103866950800257963972716767181187161790913903943972482895857008961281204746907
+
+[4] Buoc 2 - The k vao phuong trinh (1) de tim khoa bi mat d:
+  Tu s1 * k ≡ z1 + r * d (mod n):
+    r * d ≡ s1 * k - z1  (mod n)
+    => d ≡ r^(-1) * (s1 * k - z1)  (mod n)
+  - r^(-1) mod n         = 0x7d4706ae844c044b68351944c0c5156ba6f843fa392493e5fd884ae7ac6940c9
+  => d khoi phuc         = 0x3ddc4a24f9b5e6e69d61df5c32b89e00b6ec1cdfbd8a30c99f9db81524025d2a
+                         = 27980301843915827512456507891425062315562556576507202852262405104229043821866
+
+[5] Kiem chung lai bang phep toan tren duong cong elliptic:
+  - Q' = d * G = (0x4b189948009bfe572155a3518907fcca639d2591e0e936024eeca11d4b61cf67,
+                0x44a1379731d11eaaedb9eb87994b062479a58ad23e9e216adf1e2544e53bfaa4)
+  - Kiem tra doi chieu khoa cong khai Q: True
+==============================================================================

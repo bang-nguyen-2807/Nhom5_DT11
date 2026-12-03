@@ -8,17 +8,26 @@ Cách dùng:
     python main.py keygen [--out-dir data/demo_keys]
     python main.py sign   --key data/demo_keys/private.pem --file data/sample.txt [--sig data/sample.txt.sig]
     python main.py verify --pub data/demo_keys/public.pem  --file data/sample.txt [--sig data/sample.txt.sig]
+    python main.py nonce-reuse [--curve secp256r1|secp256k1] [--log evidence/nonce_recovery_log.txt]
 
 Mã thoát: 0 = thành công / chữ ký hợp lệ, 1 = chữ ký KHÔNG hợp lệ, 2 = lỗi đầu vào.
 """
+from __future__ import annotations
+
 import argparse
 import os
 import sys
 from types import SimpleNamespace
 
-from cryptography.exceptions import InvalidSignature
-from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.asymmetric import ec
+try:
+    from cryptography.exceptions import InvalidSignature
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+    _CRYPTOGRAPHY_AVAILABLE = True
+except ModuleNotFoundError:
+    InvalidSignature = Exception
+    hashes = serialization = ec = None
+    _CRYPTOGRAPHY_AVAILABLE = False
 
 EXIT_OK, EXIT_INVALID, EXIT_ERROR = 0, 1, 2
 
@@ -29,11 +38,24 @@ DEFAULT_KEY_DIR = os.path.join(BASE_DIR, "data", "demo_keys")
 DEFAULT_PRIV = os.path.join(DEFAULT_KEY_DIR, "private.pem")
 DEFAULT_PUB = os.path.join(DEFAULT_KEY_DIR, "public.pem")
 DEFAULT_SAMPLE = os.path.join(BASE_DIR, "data", "sample.txt")
+DEFAULT_RECOVERY_LOG = os.path.join(BASE_DIR, "evidence", "nonce_recovery_log.txt")
 MAX_FILE_SIZE = 100 * 1024 * 1024  # 100 MB
+
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
+import nonce_recovery  # noqa: E402
 
 
 class InputError(Exception):
     """Lỗi đầu vào (thiếu tệp, khóa sai định dạng, ...)."""
+
+
+def _require_cryptography() -> None:
+    if not _CRYPTOGRAPHY_AVAILABLE:
+        raise InputError(
+            "Thiếu thư viện 'cryptography' cho chức năng keygen/sign/verify. "
+            "Cài đặt bằng: pip install cryptography"
+        )
 
 
 # ---------- Đọc / ghi tệp an toàn ----------
@@ -68,6 +90,7 @@ def write_bytes(path: str, data: bytes, label: str) -> None:
 
 # ---------- Nạp khóa ----------
 def load_private_key(path: str) -> ec.EllipticCurvePrivateKey:
+    _require_cryptography()
     data = read_bytes(path, "khóa bí mật")
     try:
         key = serialization.load_pem_private_key(data, password=None)
@@ -79,6 +102,7 @@ def load_private_key(path: str) -> ec.EllipticCurvePrivateKey:
 
 
 def load_public_key(path: str) -> ec.EllipticCurvePublicKey:
+    _require_cryptography()
     data = read_bytes(path, "khóa công khai")
     try:
         key = serialization.load_pem_public_key(data)
@@ -91,6 +115,7 @@ def load_public_key(path: str) -> ec.EllipticCurvePublicKey:
 
 # ---------- Các lệnh ----------
 def cmd_keygen(args) -> int:
+    _require_cryptography()
     key = ec.generate_private_key(ec.SECP256R1())
     priv = key.private_bytes(
         serialization.Encoding.PEM,
@@ -134,6 +159,35 @@ def cmd_verify(args) -> int:
     return EXIT_OK
 
 
+def cmd_nonce_reuse(args) -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    log_path = None if getattr(args, "no_log", False) else (args.log or DEFAULT_RECOVERY_LOG)
+    try:
+        result = nonce_recovery.run_nonce_reuse_demo(
+            curve_name=args.curve,
+            msg1=args.msg1,
+            msg2=args.msg2,
+            msg_forge=args.msg_forge,
+            log_path=log_path,
+        )
+    except ValueError as e:
+        raise InputError(str(e)) from e
+
+    print(result["report"])
+    if log_path is not None:
+        print(f"\n[OK] Đã lưu log & lời giải toán học tại: {log_path}")
+
+    ok = (
+        result["valid1"]
+        and result["valid2"]
+        and result["k_matched"]
+        and result["d_matched"]
+        and result["forged_valid"]
+    )
+    return EXIT_OK if ok else EXIT_INVALID
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="main.py", description="Ký và xác minh tệp bằng ECDSA (P-256, SHA-256)."
@@ -155,6 +209,27 @@ def build_parser() -> argparse.ArgumentParser:
     v.add_argument("--file", required=True, help="Tệp cần xác minh")
     v.add_argument("--sig", help="Tệp chữ ký (mặc định: <file>.sig)")
     v.set_defaults(func=cmd_verify)
+
+    nr = sub.add_parser(
+        "nonce-reuse",
+        help="Mô phỏng tái dùng nonce & khôi phục khóa bí mật ECDSA",
+    )
+    nr.add_argument("--curve", default="secp256r1", choices=["secp256r1", "secp256k1"])
+    nr.add_argument(
+        "--msg1",
+        default="Giao dich #001: Chuyen 1.000.000 VND tu tai khoan A sang B",
+    )
+    nr.add_argument(
+        "--msg2",
+        default="Giao dich #002: Chuyen 5.000.000 VND tu tai khoan A sang C",
+    )
+    nr.add_argument(
+        "--msg-forge",
+        default="Giao dich GIA MAO #003: Chuyen 999.000.000 VND cho ke tan cong",
+    )
+    nr.add_argument("--log", default=DEFAULT_RECOVERY_LOG, help="Tệp lưu log lời giải")
+    nr.add_argument("--no-log", action="store_true", help="Không ghi tệp log")
+    nr.set_defaults(func=cmd_nonce_reuse)
     return p
 
 
@@ -165,10 +240,18 @@ def ask(prompt: str, default: str) -> str:
 
 def interactive_menu() -> int:
     """Menu dùng khi chạy `python main.py` mà không có tham số."""
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     print("=== DT11 - Ký và xác minh tệp bằng ECDSA (P-256, SHA-256) ===")
     last = EXIT_OK
     while True:
-        print("\n1. Tạo cặp khóa demo\n2. Ký tệp\n3. Xác minh chữ ký\n0. Thoát")
+        print(
+            "\n1. Tạo cặp khóa demo\n"
+            "2. Ký tệp\n"
+            "3. Xác minh chữ ký\n"
+            "4. Mô phỏng tái dùng nonce & khôi phục khóa bí mật\n"
+            "0. Thoát"
+        )
         try:
             choice = input("Chọn: ").strip()
             if choice == "1":
@@ -183,6 +266,15 @@ def interactive_menu() -> int:
                     pub=ask("Khóa công khai", DEFAULT_PUB),
                     file=ask("Tệp cần xác minh", DEFAULT_SAMPLE),
                     sig=None))
+            elif choice == "4":
+                last = cmd_nonce_reuse(SimpleNamespace(
+                    curve=ask("Đường cong (secp256r1 / secp256k1)", "secp256r1"),
+                    msg1=ask("Thông điệp 1", "Giao dich #001: Chuyen 1.000.000 VND tu tai khoan A sang B"),
+                    msg2=ask("Thông điệp 2", "Giao dich #002: Chuyen 5.000.000 VND tu tai khoan A sang C"),
+                    msg_forge="Giao dich GIA MAO #003: Chuyen 999.000.000 VND cho ke tan cong",
+                    log=DEFAULT_RECOVERY_LOG,
+                    no_log=False,
+                ))
             elif choice == "0":
                 return last
             else:
