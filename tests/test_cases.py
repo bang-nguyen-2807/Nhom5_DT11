@@ -1,3 +1,5 @@
+"author : Lê Tấn trình"
+"Bộ kịch bản kiểm thử toàn diện cho hệ thống chữ ký số ECDSA (Nhóm 5 - ĐT11)."
 import csv
 import hashlib
 import json

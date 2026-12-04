@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """DT11 - Công cụ ký và xác minh tệp bằng ECDSA (P-256, SHA-256).
-
+author  : "lê thị thùy trâm"
 Dùng thư viện `cryptography`, không tự cài đặt thuật toán.
 
 Cách dùng:
@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import subprocess
 import sys
 from types import SimpleNamespace
 
@@ -37,7 +38,7 @@ BASE_DIR = os.path.dirname(_HERE) if os.path.basename(_HERE).lower() == "src" el
 DEFAULT_KEY_DIR = os.path.join(BASE_DIR, "data", "demo_keys")
 DEFAULT_PRIV = os.path.join(DEFAULT_KEY_DIR, "private.pem")
 DEFAULT_PUB = os.path.join(DEFAULT_KEY_DIR, "public.pem")
-DEFAULT_SAMPLE = os.path.join(BASE_DIR, "data", "sample.txt")
+DEFAULT_SAMPLE = os.path.join(BASE_DIR, "data", "demo_keys", "sample_doc.txt")
 DEFAULT_RECOVERY_LOG = os.path.join(BASE_DIR, "evidence", "nonce_recovery_log.txt")
 MAX_FILE_SIZE = 100 * 1024 * 1024  # 100 MB
 
@@ -188,6 +189,21 @@ def cmd_nonce_reuse(args) -> int:
     return EXIT_OK if ok else EXIT_INVALID
 
 
+def cmd_test_cases() -> int:
+    test_path = os.path.join(BASE_DIR, "tests", "test_cases.py")
+    print("\n=== Chạy bộ kiểm thử ===")
+    try:
+        result = subprocess.run(
+            [sys.executable, test_path],
+            cwd=BASE_DIR,
+            check=False,
+        )
+    except OSError as e:
+        print(f"[LỖI] Không chạy được bộ kiểm thử: {e}")
+        return EXIT_ERROR
+    return result.returncode
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="main.py", description="Ký và xác minh tệp bằng ECDSA (P-256, SHA-256)."
@@ -250,6 +266,7 @@ def interactive_menu() -> int:
             "2. Ký tệp\n"
             "3. Xác minh chữ ký\n"
             "4. Mô phỏng tái dùng nonce & khôi phục khóa bí mật\n"
+            "5. Chạy bộ kiểm thử\n"
             "0. Thoát"
         )
         try:
@@ -275,6 +292,8 @@ def interactive_menu() -> int:
                     log=DEFAULT_RECOVERY_LOG,
                     no_log=False,
                 ))
+            elif choice == "5":
+                last = cmd_test_cases()
             elif choice == "0":
                 return last
             else:

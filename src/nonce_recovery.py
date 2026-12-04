@@ -1,10 +1,9 @@
 """
+author : Nguyen Thanh Minh Bang
 Mô-đun mô phỏng ký ECDSA khi tái dùng nonce (k) và khôi phục khóa bí mật (d)
 từ hai chữ ký dùng chung một giá trị nonce.
 
-Thuộc phạm vi bài tập lớn Nhóm 5 (DT11) - An toàn thông tin.
-Cài đặt thuần Python (standard library) để kiểm soát trực tiếp tham số nonce k,
-đồng thời hỗ trợ trình bày lời giải toán học chi tiết từng bước.
+trình bày lời giải toán học chi tiết từng bước.
 """
 
 from __future__ import annotations
