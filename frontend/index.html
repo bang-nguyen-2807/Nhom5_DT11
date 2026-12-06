@@ -8,6 +8,12 @@
 <body>
   <h1>Nhập nội dung văn bản mẫu</h1>
 
+  <section>
+    <h2>Tạo cặp khóa demo</h2>
+    <button id="create-key-button" type="button">Tạo cặp khóa</button>
+    <p id="key-result" role="status"></p>
+  </section>
+
   <form id="document-form">
     <textarea
       id="content"
@@ -24,6 +30,39 @@
   <p id="result" role="status"></p>
 
   <script>
+    const apiBaseUrl = "http://127.0.0.1:8000";
+
+    const createKeyButton = document.querySelector("#create-key-button");
+    const keyResult = document.querySelector("#key-result");
+
+    createKeyButton.addEventListener("click", async () => {
+      createKeyButton.disabled = true;
+      keyResult.textContent = "Đang tạo cặp khóa...";
+
+      try {
+        const response = await fetch(
+          `${apiBaseUrl}/api/keys/createKeyPair`,
+          { method: "POST" }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.detail ?? `Lỗi HTTP ${response.status}`);
+        }
+
+        keyResult.textContent =
+          `${data.message} ` +
+          `Khóa riêng: ${data.private_key}; ` +
+          `Khóa công khai: ${data.public_key}. ` +
+          data.warning;
+      } catch (error) {
+        keyResult.textContent = `Không tạo được khóa: ${error.message}`;
+      } finally {
+        createKeyButton.disabled = false;
+      }
+    });
+
     const form = document.querySelector("#document-form");
     const result = document.querySelector("#result");
 
@@ -33,7 +72,7 @@
 
       try {
         const response = await fetch(
-          "http://127.0.0.1:8000/api/documents/sample",
+          `${apiBaseUrl}/api/documents/sample`,
           {
             method: "PUT",
             headers: { "Content-Type": "application/json" },

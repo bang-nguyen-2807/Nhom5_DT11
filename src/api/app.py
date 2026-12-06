@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 from src.api.routers.document import router as document
+from src.api.routers.keys import router as keys
 from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(title="DT11 ECDSA Demo")
@@ -13,3 +14,4 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(document)
+app.include_router(keys)
