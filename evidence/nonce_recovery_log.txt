@@ -1,9 +1,9 @@
 MO PHONG TAN CONG TAI DUNG NONCE TRONG ECDSA (REUSED NONCE ATTACK)
 Curve su dung          : secp256r1
-Khoa bi mat goc (d)    : 0x478d60c5439a9a303379943092659f8b503679a963ef578c1d0fafadddaeb8a0
-Khoa cong khai Q.x     : 0xe5fc4ad527e4b6c5391a74a0cfbbb74cf5bcbd3c6e5fef08b8de87b1d587a794
-Khoa cong khai Q.y     : 0x1710c3e42285ede7acce35b609c69b69f8b028ae6f4f8772da3700623a589316
-Nonce bi tai dung (k)  : 0x9444f2bb78fd5bd214aa08f3a77a40d9cd704670a1f652738ed7d194b34077ed
+Khoa bi mat goc (d)    : 0xa9c5f336a44be4fcc4b1070f3997d53172e0ff2b669da7269883ef25e1ccf8f8
+Khoa cong khai Q.x     : 0x49f1a4cac9561c61146d4c7f4881c968a88c82560e5fb086bc4914135f955ca3
+Khoa cong khai Q.y     : 0x58b7b5ad18701cae1d2e3d01947261de1e59481a6f8f3a4d76425627b6338038
+Nonce bi tai dung (k)  : 0x7b4fc8f4c65ef5c9cdc4fdc2887bbc288cbf78a5ed7cd2d2584ac94ddd9cb97f
 
 Xac minh chu ky 1      : HOP LE
 Xac minh chu ky 2      : HOP LE
@@ -13,8 +13,8 @@ Khop khoa bi mat d     : True
 
 Chung minh khai thac (gia mao chu ky thu 3 bang khoa d da khoi phuc):
   - Thong diep gia mao : Giao dich GIA MAO #003: Chuyen 999.000.000 VND cho ke tan cong
-  - Chu ky gia mao (r) : 0x77418a4a251bd2b22db4858ddb4b5e9619a277745012d61dc1f8ff57317dc045
-  - Chu ky gia mao (s) : 0xbc784f3418b92de6026576eaa6d58f49d39389df5fab36f00085bf75f9211797
+  - Chu ky gia mao (r) : 0x342fba1d0e3da3b01e98d0bb0d85b5d2dc6acb88a6ba36f847f7207cecfe53c6
+  - Chu ky gia mao (s) : 0x926a48a1a0c7fef3e3889c7c0ed457f1fd47d937b6ff07850210c14232d81199
   - Xac minh voi Q goc : THANH CONG (CHAP NHAN CHU KY GIA MAO)
 
 ==============================================================================
@@ -27,11 +27,11 @@ Bac nhom sinh (n)  : 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2f
 [1] Du lieu dau vao tu hai chu ky co cung gia tri r:
   - Thong diep m1  : Giao dich #001: Chuyen 1.000.000 VND tu tai khoan A sang B
   - Thong diep m2  : Giao dich #002: Chuyen 5.000.000 VND tu tai khoan A sang C
-  - r  = x(k*G) mod n = 0xa8fd443fd5d4d5bb61a4c3618deb421a61b8392594f73c4763fffe9659ba6e1b
+  - r  = x(k*G) mod n = 0x2e37ea708b9debd5b67b0b2f35ef60212fa8673a7c8d1b9a20241444fd393d0b
   - z1 = H(m1)        = 0xf27ff74bbdf189c116a8cc41bacdd91974a3c1b916e3395774772c070446e6d2
-  - s1                = 0xbcf405a8e09382f0f7cfcbb191cebf5e90cc6ab1afbdca89d1146455d7992c4c
+  - s1                = 0xaece7096bed2f3184628308848a15587595d1bcc43ffa431b7a7bdb1d14a248d
   - z2 = H(m2)        = 0x2ad655952da3af5484064b24270f0de8f766df0caaba42e928abd90f0f4e2df9
-  - s2                = 0xca920ae3f29b1c3b6da231ba0d7a91e3a12eb8e9b4fe6759d841b4ec2cd57f7e
+  - s2                = 0x80ff2a5127c21a94b162833380fa6d01b4e5f1772df2a7b65e2dd3cbdba3a162
 
 [2] Thiet lap he phuong trinh ECDSA (cung nonce k => cung r):
   Phuong trinh (1): s1 * k ≡ z1 + r * d  (mod n)
@@ -42,21 +42,21 @@ Bac nhom sinh (n)  : 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2f
     (s1 - s2) * k ≡ (z1 - z2)  (mod n)
     => k ≡ (z1 - z2) * (s1 - s2)^(-1)  (mod n)
   - (z1 - z2) mod n      = 0xc7a9a1b6904dda6c92a2811d93becb307d3ce2ac6c28f66e4bcb52f7f4f8b8d9
-  - (s1 - s2) mod n      = 0xf261fac3edf866b68a2d99f784542d7aac84ac75a1d701b4ec8c7a2ca726d21f
-  - (s1 - s2)^(-1) mod n = 0xd547f1ee6121c06f6b9a50fbc1d2b572fb16873ece6a1082f28cae404e80f938
-  => k khoi phuc         = 0x9444f2bb78fd5bd214aa08f3a77a40d9cd704670a1f652738ed7d194b34077ed
-                         = 67064122467596006400807346124538370774317558132082183867725903796244221818861
+  - (s1 - s2) mod n      = 0x2dcf46459710d88394c5ad54c7a6e885a4772a55160cfc7b5979e9e5f5a6832b
+  - (s1 - s2)^(-1) mod n = 0x52399c10bb6bdf89bfd24a5aee9f08c664a8d016990607a7fbdb96d2bf29a0f6
+  => k khoi phuc         = 0x7b4fc8f4c65ef5c9cdc4fdc2887bbc288cbf78a5ed7cd2d2584ac94ddd9cb97f
+                         = 55775448242246501103504666016658867007314937480278126953240043428767975913855
 
 [4] Buoc 2 - The k vao phuong trinh (1) de tim khoa bi mat d:
   Tu s1 * k ≡ z1 + r * d (mod n):
     r * d ≡ s1 * k - z1  (mod n)
     => d ≡ r^(-1) * (s1 * k - z1)  (mod n)
-  - r^(-1) mod n         = 0x8572cfa30964f0013a6b7221bc2b9688c897f193351756c2a2907a966f6914e9
-  => d khoi phuc         = 0x478d60c5439a9a303379943092659f8b503679a963ef578c1d0fafadddaeb8a0
-                         = 32364005571423974326048952034755629790446706920051566968573860703819193563296
+  - r^(-1) mod n         = 0x7e6e93f85a7284d33c321782a1abf776a59399648417e164b7d30559fc6a7cc5
+  => d khoi phuc         = 0xa9c5f336a44be4fcc4b1070f3997d53172e0ff2b669da7269883ef25e1ccf8f8
+                         = 76790618879835188493774329725795181369348484641362549963770728198886138902776
 
 [5] Kiem chung lai bang phep toan tren duong cong elliptic:
-  - Q' = d * G = (0xe5fc4ad527e4b6c5391a74a0cfbbb74cf5bcbd3c6e5fef08b8de87b1d587a794,
-                0x1710c3e42285ede7acce35b609c69b69f8b028ae6f4f8772da3700623a589316)
+  - Q' = d * G = (0x49f1a4cac9561c61146d4c7f4881c968a88c82560e5fb086bc4914135f955ca3,
+                0x58b7b5ad18701cae1d2e3d01947261de1e59481a6f8f3a4d76425627b6338038)
   - Kiem tra doi chieu khoa cong khai Q: True
 ==============================================================================

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nhập văn bản mẫu</title>
+</head>
+<body>
+  <h1>Nhập nội dung văn bản mẫu</h1>
+
+  <form id="document-form">
+    <textarea
+      id="content"
+      rows="12"
+      cols="70"
+      maxlength="100000"
+      placeholder="Nhập nội dung..."
+      required
+    ></textarea>
+    <br>
+    <button type="submit">Lưu văn bản</button>
+  </form>
+
+  <p id="result" role="status"></p>
+
+  <script>
+    const form = document.querySelector("#document-form");
+    const result = document.querySelector("#result");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      result.textContent = "Đang lưu...";
+
+      try {
+        const response = await fetch(
+          "http://127.0.0.1:8000/api/documents/sample",
+          {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              content: document.querySelector("#content").value
+            })
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.detail ?? `Lỗi HTTP ${response.status}`);
+        }
+
+        result.textContent =
+          `${data.message} Tệp: ${data.filename}; số ký tự: ${data.characters}.`;
+      } catch (error) {
+        result.textContent = `Không lưu được: ${error.message}`;
+      }
+    });
+  </script>
+</body>
+</html>
