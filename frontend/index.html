@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nhập văn bản mẫu</title>
+</head>
+<body>
+  <h1>Nhập nội dung văn bản mẫu</h1>
+
+  <section>
+    <h2>Tạo cặp khóa demo</h2>
+    <button id="create-key-button" type="button">Tạo cặp khóa</button>
+    <p id="key-result" role="status"></p>
+  </section>
+
+  <form id="document-form">
+    <textarea
+      id="content"
+      rows="12"
+      cols="70"
+      maxlength="100000"
+      placeholder="Nhập nội dung..."
+      required
+    ></textarea>
+    <br>
+    <button type="submit">Lưu văn bản</button>
+  </form>
+
+  <p id="result" role="status"></p>
+
+  <hr>
+
+  <section id="verify-section">
+    <h2>Xác minh chữ ký</h2>
+    <form id="verify-form">
+      <div>
+        <label for="verify-pub-file">Khóa công khai (.pem):</label><br>
+        <input id="verify-pub-file" type="file" accept=".pem,.pub,.txt"><br>
+        <textarea
+          id="verify-pub-pem"
+          rows="5"
+          cols="70"
+          placeholder="Chọn tệp .pem ở trên hoặc dán nội dung khóa công khai (-----BEGIN PUBLIC KEY-----...)"
+          required
+        ></textarea>
+      </div>
+      <br>
+      <div>
+        <label for="verify-doc-file">Tệp văn bản cần xác minh:</label><br>
+        <input id="verify-doc-file" type="file">
+        <span id="verify-doc-file-info"></span><br>
+        <textarea
+          id="verify-doc-text"
+          rows="6"
+          cols="70"
+          placeholder="Chọn tệp cần xác minh ở trên hoặc nhập trực tiếp nội dung văn bản..."
+        ></textarea>
+      </div>
+      <br>
+      <div>
+        <label for="verify-sig-file">Tệp chữ ký (.sig):</label><br>
+        <input id="verify-sig-file" type="file" accept=".sig,.bin,.der,.txt"><br>
+        <textarea
+          id="verify-sig-base64"
+          rows="3"
+          cols="70"
+          placeholder="Chọn tệp .sig ở trên hoặc dán chuỗi chữ ký dạng Base64..."
+          required
+        ></textarea>
+      </div>
+      <br>
+      <button id="verify-submit-button" type="submit">Xác minh chữ ký</button>
+    </form>
+    <p id="verify-result" role="status"></p>
+  </section>
+
+  <script>
+    const apiBaseUrl = "http://127.0.0.1:8000";
+
+    const createKeyButton = document.querySelector("#create-key-button");
+    const keyResult = document.querySelector("#key-result");
+
+    createKeyButton.addEventListener("click", async () => {
+      createKeyButton.disabled = true;
+      keyResult.textContent = "Đang tạo cặp khóa...";
+
+      try {
+        const response = await fetch(
+          `${apiBaseUrl}/api/keys/createKeyPair`,
+          { method: "POST" }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.detail ?? `Lỗi HTTP ${response.status}`);
+        }
+
+        keyResult.textContent =
+          `${data.message} ` +
+          `Khóa riêng: ${data.private_key}; ` +
+          `Khóa công khai: ${data.public_key}. ` +
+          data.warning;
+      } catch (error) {
+        keyResult.textContent = `Không tạo được khóa: ${error.message}`;
+      } finally {
+        createKeyButton.disabled = false;
+      }
+    });
+
+    const form = document.querySelector("#document-form");
+    const result = document.querySelector("#result");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      result.textContent = "Đang lưu...";
+
+      try {
+        const response = await fetch(
+          `${apiBaseUrl}/api/documents/sample`,
+          {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              content: document.querySelector("#content").value
+            })
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.detail ?? `Lỗi HTTP ${response.status}`);
+        }
+
+        result.textContent =
+          `${data.message} Tệp: ${data.filename}; số ký tự: ${data.characters}.`;
+      } catch (error) {
+        result.textContent = `Không lưu được: ${error.message}`;
+      }
+    });
+
+    function arrayBufferToBase64(buffer) {
+      const bytes = new Uint8Array(buffer);
+      const chunkSize = 0x8000;
+      let binary = "";
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+      }
+      return btoa(binary);
+    }
+
+    const verifyForm = document.querySelector("#verify-form");
+    const verifyPubFile = document.querySelector("#verify-pub-file");
+    const verifyPubPem = document.querySelector("#verify-pub-pem");
+    const verifyDocFile = document.querySelector("#verify-doc-file");
+    const verifyDocFileInfo = document.querySelector("#verify-doc-file-info");
+    const verifyDocText = document.querySelector("#verify-doc-text");
+    const verifySigFile = document.querySelector("#verify-sig-file");
+    const verifySigBase64 = document.querySelector("#verify-sig-base64");
+    const verifySubmitButton = document.querySelector("#verify-submit-button");
+    const verifyResult = document.querySelector("#verify-result");
+
+    let selectedDocBase64 = null;
+
+    verifyPubFile.addEventListener("change", async (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      verifyPubPem.value = await file.text();
+    });
+
+    verifyDocFile.addEventListener("change", async (event) => {
+      const file = event.target.files?.[0];
+      if (!file) {
+        selectedDocBase64 = null;
+        verifyDocFileInfo.textContent = "";
+        return;
+      }
+      const buffer = await file.arrayBuffer();
+      selectedDocBase64 = arrayBufferToBase64(buffer);
+      verifyDocFileInfo.textContent = `Đã chọn: ${file.name} (${file.size} byte)`;
+    });
+
+    verifyDocText.addEventListener("input", () => {
+      if (selectedDocBase64 !== null) {
+        selectedDocBase64 = null;
+        verifyDocFile.value = "";
+        verifyDocFileInfo.textContent = "";
+      }
+    });
+
+    verifySigFile.addEventListener("change", async (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const buffer = await file.arrayBuffer();
+      verifySigBase64.value = arrayBufferToBase64(buffer);
+    });
+
+    verifyForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      verifySubmitButton.disabled = true;
+      verifyResult.textContent = "Đang xác minh chữ ký...";
+
+      try {
+        const payload = {
+          public_key_pem: verifyPubPem.value,
+          signature_base64: verifySigBase64.value,
+          document_base64: selectedDocBase64,
+          document_text: selectedDocBase64 ? null : verifyDocText.value
+        };
+
+        const response = await fetch(
+          `${apiBaseUrl}/api/signatures/verify`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.detail ?? `Lỗi HTTP ${response.status}`);
+        }
+
+        const statusTag = data.valid ? "[HỢP LỆ]" : "[KHÔNG HỢP LỆ]";
+        verifyResult.textContent =
+          `${statusTag} ${data.message} (${data.algorithm}, curve: ${data.curve})`;
+      } catch (error) {
+        verifyResult.textContent = `Lỗi xác minh: ${error.message}`;
+      } finally {
+        verifySubmitButton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

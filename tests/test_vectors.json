@@ -1,0 +1,30 @@
+{
+  "metadata": {
+    "purpose": "Vector đối chiếu chuẩn và vector demo cục bộ cho Nhóm 5 - ĐT11",
+    "sources": [
+      {
+        "name": "RFC 6979 Appendix A.2.5 - ECDSA P-256/SHA-256",
+        "url": "https://www.rfc-editor.org/rfc/rfc6979#appendix-A.2.5"
+      },
+      {
+        "name": "NIST FIPS 180-4 - Secure Hash Standard",
+        "url": "https://csrc.nist.gov/pubs/fips/180-4/upd1/final"
+      }
+    ]
+  },
+  "ecdsa_rfc6979_p256_sha256": {
+    "message": "sample",
+    "public_key_qx_hex": "60FED4BA255A9D31C961EB74C6356D68C049B8923B61FA6CE669622E60F29FB6",
+    "public_key_qy_hex": "7903FE1008B8BC99A41AE9E95628BC64F2F1B20C2D7E9F5177A3C294D4462299",
+    "expected_r_hex": "EFD48B2AACB6A8FD1140DD9CD45E81D69D2C877B56AAF991C34D0EA84EAF3716",
+    "expected_s_hex": "F7CB1C942D657C41D436C7A1B6E29F65F3E900DBB9AFF4064DC4AB2F843ACDA8"
+  },
+  "nonce_reuse_attack_vector": {
+    "curve": "secp256r1",
+    "curve_order_n_hex": "FFFFFFFF00000000FFFFFFFFFFFFFFFFBCE6FAADA7179E84F3B9CAC2FC632551",
+    "secret_private_key_d_hex": "1C3A1D5E7F09112233445566778899AABBCCDDEEFF00112233445566778899AA",
+    "reused_nonce_k_hex": "A6E3C57DD01ABE90086538398355DD4C3B17AA873382B0F24D6129493D8AAD60",
+    "message_1": "Thong diep demo thu nhat cua Nhom 5",
+    "message_2": "Thong diep demo thu hai cua Nhom 5"
+  }
+}

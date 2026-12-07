@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+*.sig
+work/
+/data/demo_keys/private.pem
+/data/demo_keys/public.pem
