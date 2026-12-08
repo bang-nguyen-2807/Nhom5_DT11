@@ -5,7 +5,7 @@ from src.api.routers.tdnonce import router as tdnonce
 from src.api.routers.signatures import router as signatures
 from src.api.routers.xac_minh_chu_ky import router as xac_minh_chu_ky
 from fastapi.middleware.cors import CORSMiddleware
-
+from src.api.routers.test_suite import router as test_suite
 app = FastAPI(title="DT11 ECDSA Demo")
 app.add_middleware(
     CORSMiddleware,

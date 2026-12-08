@@ -3,97 +3,156 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Nhập văn bản mẫu</title>
+  <meta name="theme-color" content="#17251f">
+  <title>ECDSA Lab | DT11</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
+  <script src="app.js" defer></script>
 </head>
 <body>
-  <h1>Nhập nội dung văn bản mẫu</h1>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#overview" aria-label="ECDSA Lab, tổng quan">
+        <span class="brand-mark">D5</span>
+        <span class="brand-copy"><strong>ECDSA LAB</strong><small>DT11 / DIGITAL SIGNATURE</small></span>
+      </a>
 
-  <section>
-    <h2>Tạo cặp khóa demo</h2>
-    <button id="create-key-button" type="button">Tạo cặp khóa</button>
-    <p id="key-result" role="status"></p>
-  </section>
+      <div class="nav-caption">WORKSPACE</div>
+      <nav class="primary-nav" aria-label="Điều hướng chính">
+        <button class="nav-button is-active" type="button" data-view="overview" aria-current="page">
+          <span class="nav-index">01</span><span>Tổng quan</span>
+        </button>
+        <button class="nav-button" type="button" data-view="documents">
+          <span class="nav-index">02</span><span>Văn bản &amp; chữ ký</span>
+        </button>
+      </nav>
 
-  <form id="document-form">
-    <textarea
-      id="content"
-      rows="12"
-      cols="70"
-      maxlength="100000"
-      placeholder="Nhập nội dung..."
-      required
-    ></textarea>
-    <br>
-    <button type="submit">Lưu văn bản</button>
-  </form>
+      <div class="sidebar-bottom">
+        <div class="sidebar-rule"></div>
+        <div class="sidebar-status">
+          <span class="status-light" id="sidebar-status-light"></span>
+          <span><strong id="sidebar-status-label">Đang kết nối</strong><small id="sidebar-status-detail">API chưa được kiểm tra</small></span>
+        </div>
+        <p class="sidebar-footnote">MÔI TRƯỜNG HỌC TẬP<br>KHÔNG DÙNG VỚI KHÓA THẬT</p>
+      </div>
+    </aside>
 
-  <p id="result" role="status"></p>
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-context"><span class="context-mark"></span><span>LAB / ECDSA-P256</span></div>
+        <form class="connection-form" id="api-connect-form">
+          <label class="sr-only" for="api-base-url">Địa chỉ API</label>
+          <input id="api-base-url" name="apiBaseUrl" type="url" spellcheck="false" autocomplete="url" aria-label="Địa chỉ API">
+          <button class="button button-connect" id="connect-button" type="submit">Kiểm tra API</button>
+        </form>
+      </header>
 
-  <script>
-    const apiBaseUrl = "http://127.0.0.1:8000";
+      <div class="page-content">
+        <section class="view-panel" data-panel="overview">
+          <div class="page-heading overview-heading">
+            <div>
+              <p class="eyebrow">PHÒNG THỰC HÀNH / 01</p>
+              <h1>Chữ ký số,<br><span>từng bước rõ ràng.</span></h1>
+              <p class="heading-meta">ECDSA · secp256r1 · SHA-256 <span class="meta-separator">/</span> NHÓM 5 · ĐT11</p>
+            </div>
+            <div class="heading-stamp"><span class="stamp-number">05</span><span>CRYPTOGRAPHY<br>WORKBENCH</span></div>
+          </div>
 
-    const createKeyButton = document.querySelector("#create-key-button");
-    const keyResult = document.querySelector("#key-result");
+          <div class="metric-grid" aria-label="Trạng thái hệ thống">
+            <article class="metric-card metric-primary">
+              <span class="metric-label">THUẬT TOÁN</span>
+              <strong>ECDSA</strong>
+              <span class="metric-foot">P-256 / SHA-256</span>
+            </article>
+            <article class="metric-card">
+              <span class="metric-label">QUY TRÌNH</span>
+              <strong>03 bước</strong>
+              <span class="metric-foot">Tạo khóa · lưu · ký</span>
+            </article>
+            <article class="metric-card metric-connection">
+              <span class="metric-label">API</span>
+              <strong id="overview-api-status">Đang chờ</strong>
+              <span class="metric-foot" id="overview-api-caption">127.0.0.1:8000</span>
+            </article>
+          </div>
 
-    createKeyButton.addEventListener("click", async () => {
-      createKeyButton.disabled = true;
-      keyResult.textContent = "Đang tạo cặp khóa...";
+          <div class="section-heading">
+            <div><p class="eyebrow">ĐIỂM VÀO</p><h2>Chọn quy trình</h2></div>
+            <span class="section-index">01 — 02</span>
+          </div>
+          <div class="workflow-grid">
+            <button class="workflow-item" type="button" data-go="documents">
+              <span class="workflow-number">01</span><span class="workflow-title">Tạo cặp khóa</span><span class="workflow-detail">Khởi tạo khóa ECDSA P-256 cho bản demo</span><span class="workflow-arrow">MỞ QUY TRÌNH <b>↗</b></span>
+            </button>
+            <button class="workflow-item" type="button" data-go="documents">
+              <span class="workflow-number">02</span><span class="workflow-title">Lưu &amp; ký văn bản</span><span class="workflow-detail">Lưu nội dung mẫu rồi tạo chữ ký số</span><span class="workflow-arrow">MỞ QUY TRÌNH <b>↗</b></span>
+            </button>
+          </div>
 
-      try {
-        const response = await fetch(
-          `${apiBaseUrl}/api/keys/createKeyPair`,
-          { method: "POST" }
-        );
+          <section class="overview-bottom">
+            <div class="overview-note">
+              <span class="note-kicker">PHẠM VI DEMO</span>
+              <p>Khóa riêng được lưu không mã hóa trong thư mục demo của máy chủ.</p>
+              <span class="note-accent">KHÔNG NẠP DỮ LIỆU THẬT</span>
+            </div>
+            <div class="endpoint-strip">
+              <div><span class="endpoint-label">DOCUMENT</span><code>PUT /api/documents/sample</code></div>
+              <div><span class="endpoint-label">SIGNATURE</span><code>POST /api/signatures/sign-sample</code></div>
+              <div><span class="endpoint-label">KEYPAIR</span><code>POST /api/keys/createKeyPair</code></div>
+            </div>
+          </section>
+        </section>
 
-        const data = await response.json();
+        <section class="view-panel" data-panel="documents" hidden>
+          <div class="page-heading compact-heading">
+            <div><p class="eyebrow">WORKSPACE / 02</p><h1>Văn bản <span>&amp; chữ ký</span></h1><p class="heading-description">Tạo khóa demo, lưu nội dung rồi ký tài liệu.</p></div>
+            <span class="view-code">ECDSA<br>FLOW / 02</span>
+          </div>
 
-        if (!response.ok) {
-          throw new Error(data.detail ?? `Lỗi HTTP ${response.status}`);
-        }
+          <section class="key-banner">
+            <div class="key-banner-copy"><span class="step-chip">01</span><div><h2>Cặp khóa demo</h2><p id="key-state">Chưa tạo khóa trong phiên này</p></div></div>
+            <div class="key-banner-actions"><span class="inline-warning">Tạo mới sẽ ghi đè cặp khóa demo hiện tại</span><button class="button button-dark" id="create-key-button" type="button">Tạo cặp khóa</button></div>
+          </section>
+          <div class="key-result" id="key-result" role="status" hidden></div>
 
-        keyResult.textContent =
-          `${data.message} ` +
-          `Khóa riêng: ${data.private_key}; ` +
-          `Khóa công khai: ${data.public_key}. ` +
-          data.warning;
-      } catch (error) {
-        keyResult.textContent = `Không tạo được khóa: ${error.message}`;
-      } finally {
-        createKeyButton.disabled = false;
-      }
-    });
+          <div class="document-layout">
+            <section class="editor-panel">
+              <div class="panel-header">
+                <div><span class="step-chip step-chip-light">02</span><div><p class="eyebrow">NỘI DUNG ĐẦU VÀO</p><h2>Văn bản mẫu</h2></div></div>
+                <span class="file-label">sample_doc_web.txt</span>
+              </div>
+              <label class="sr-only" for="document-content">Nội dung văn bản</label>
+              <textarea id="document-content" maxlength="100000" placeholder="Nhập nội dung cần ký..." spellcheck="false"></textarea>
+              <div class="editor-footer">
+                <span><span id="character-count">0</span> / 100.000 ký tự</span>
+                <span class="save-state" id="document-save-state">Chưa lưu</span>
+              </div>
+              <div class="editor-actions"><button class="button button-primary" id="save-document-button" type="button">Lưu văn bản</button><span class="action-hint">PUT /api/documents/sample</span></div>
+            </section>
 
-    const form = document.querySelector("#document-form");
-    const result = document.querySelector("#result");
+            <section class="signature-panel">
+              <div class="panel-header">
+                <div><span class="step-chip step-chip-light">03</span><div><p class="eyebrow">THAO TÁC MẬT MÃ</p><h2>Ký văn bản</h2></div></div>
+                <span class="algorithm-tag">P-256</span>
+              </div>
+              <div class="signature-explainer"><span class="signature-glyph">σ</span><p>Chữ ký được tạo từ nội dung đã lưu và khóa riêng demo trên máy chủ.</p></div>
+              <div class="signature-actions">
+                <button class="button button-dark button-wide" id="sign-button" type="button">Ký văn bản <span>→</span></button>
+              </div>
+              <div class="signature-result" id="signature-result" role="status" aria-live="polite">
+                <span class="result-mark">—</span><div><strong>Chưa có kết quả</strong><small>Ký văn bản đã lưu để tiếp tục</small></div>
+              </div>
+              <div class="signature-meta" id="signature-meta"></div>
+            </section>
+          </div>
+        </section>
 
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      result.textContent = "Đang lưu...";
-
-      try {
-        const response = await fetch(
-          `${apiBaseUrl}/api/documents/sample`,
-          {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              content: document.querySelector("#content").value
-            })
-          }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.detail ?? `Lỗi HTTP ${response.status}`);
-        }
-
-        result.textContent =
-          `${data.message} Tệp: ${data.filename}; số ký tự: ${data.characters}.`;
-      } catch (error) {
-        result.textContent = `Không lưu được: ${error.message}`;
-      }
-    });
-  </script>
+        <footer class="page-footer"><span>DT11 · NHÓM 5</span><span>ECDSA / P-256 / SHA-256</span><span>DEMO BUILD 01</span></footer>
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
