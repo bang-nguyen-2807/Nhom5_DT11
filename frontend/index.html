@@ -27,6 +27,18 @@
         <button class="nav-button" type="button" data-view="documents">
           <span class="nav-index">02</span><span>Văn bản &amp; chữ ký</span>
         </button>
+        <button class="nav-button" type="button" data-view="verification">
+          <span class="nav-index">03</span><span>Xác minh chữ ký</span>
+        </button>
+        <button class="nav-button" type="button" data-view="nonce">
+          <span class="nav-index">04</span><span>Tái dùng nonce</span>
+        </button>
+        <button class="nav-button" type="button" data-view="recovery">
+          <span class="nav-index">05</span><span>Khôi phục khóa</span>
+        </button>
+        <button class="nav-button" type="button" data-view="tests">
+          <span class="nav-index">06</span><span>Bộ kiểm thử</span>
+        </button>
       </nav>
 
       <div class="sidebar-bottom">
@@ -68,8 +80,8 @@
             </article>
             <article class="metric-card">
               <span class="metric-label">QUY TRÌNH</span>
-              <strong>03 bước</strong>
-              <span class="metric-foot">Tạo khóa · lưu · ký</span>
+              <strong>06 chức năng</strong>
+              <span class="metric-foot">Ký · xác minh · kiểm thử</span>
             </article>
             <article class="metric-card metric-connection">
               <span class="metric-label">API</span>
@@ -80,7 +92,7 @@
 
           <div class="section-heading">
             <div><p class="eyebrow">ĐIỂM VÀO</p><h2>Chọn quy trình</h2></div>
-            <span class="section-index">01 — 02</span>
+            <span class="section-index">01 — 06</span>
           </div>
           <div class="workflow-grid">
             <button class="workflow-item" type="button" data-go="documents">
@@ -88,6 +100,18 @@
             </button>
             <button class="workflow-item" type="button" data-go="documents">
               <span class="workflow-number">02</span><span class="workflow-title">Lưu &amp; ký văn bản</span><span class="workflow-detail">Lưu nội dung mẫu rồi tạo chữ ký số</span><span class="workflow-arrow">MỞ QUY TRÌNH <b>↗</b></span>
+            </button>
+            <button class="workflow-item" type="button" data-go="verification">
+              <span class="workflow-number">03</span><span class="workflow-title">Xác minh chữ ký</span><span class="workflow-detail">Kiểm tra chữ ký trên văn bản mẫu đã lưu</span><span class="workflow-arrow">MỞ QUY TRÌNH <b>↗</b></span>
+            </button>
+            <button class="workflow-item" type="button" data-go="nonce">
+              <span class="workflow-number">04</span><span class="workflow-title">Mô phỏng tái dùng nonce</span><span class="workflow-detail">So sánh hai chữ ký và phát hiện trùng giá trị r</span><span class="workflow-arrow">MỞ QUY TRÌNH <b>↗</b></span>
+            </button>
+            <button class="workflow-item" type="button" data-go="recovery">
+              <span class="workflow-number">05</span><span class="workflow-title">Khôi phục khóa bí mật</span><span class="workflow-detail">Chạy ca TC05 để kiểm chứng khôi phục khóa từ nonce trùng</span><span class="workflow-arrow">MỞ QUY TRÌNH <b>↗</b></span>
+            </button>
+            <button class="workflow-item" type="button" data-go="tests">
+              <span class="workflow-number">06</span><span class="workflow-title">Chạy bộ kiểm thử</span><span class="workflow-detail">Chọn nhóm hoặc ca kiểm thử, xem kết quả chi tiết</span><span class="workflow-arrow">MỞ QUY TRÌNH <b>↗</b></span>
             </button>
           </div>
 
@@ -100,6 +124,9 @@
             <div class="endpoint-strip">
               <div><span class="endpoint-label">DOCUMENT</span><code>PUT /api/documents/sample</code></div>
               <div><span class="endpoint-label">SIGNATURE</span><code>POST /api/signatures/sign-sample</code></div>
+              <div><span class="endpoint-label">VERIFY</span><code>POST /api/signatures/verify-sample</code></div>
+              <div><span class="endpoint-label">NONCE</span><code>POST /api/nonce/simulate</code></div>
+              <div><span class="endpoint-label">TESTS</span><code>GET /api/tests · POST /api/tests/run</code></div>
               <div><span class="endpoint-label">KEYPAIR</span><code>POST /api/keys/createKeyPair</code></div>
             </div>
           </section>
@@ -147,6 +174,85 @@
               <div class="signature-meta" id="signature-meta"></div>
             </section>
           </div>
+        </section>
+
+        <section class="view-panel" data-panel="verification" hidden>
+          <div class="page-heading compact-heading">
+            <div><p class="eyebrow">WORKSPACE / 03</p><h1>Xác minh <span>chữ ký</span></h1><p class="heading-description">Kiểm tra chữ ký ECDSA của văn bản mẫu bằng khóa công khai trên máy chủ.</p></div>
+            <span class="view-code">VERIFY<br>ECDSA / 03</span>
+          </div>
+          <section class="operation-card">
+            <div class="operation-copy">
+              <span class="operation-icon">✓</span>
+              <div><h2>Xác minh chữ ký mẫu</h2><p>API đọc văn bản, chữ ký và public key hiện có trong thư mục demo. Hãy lưu văn bản và ký trước khi xác minh.</p></div>
+            </div>
+            <button class="button button-dark" id="verify-button" type="button">Xác minh ngay <span>→</span></button>
+          </section>
+          <div class="operation-result" id="verification-result" role="status" aria-live="polite">
+            <span class="result-mark">—</span><div><strong>Chưa có kết quả</strong><small>POST /api/signatures/verify-sample</small></div>
+          </div>
+          <div class="detail-grid" id="verification-details" hidden></div>
+        </section>
+
+        <section class="view-panel" data-panel="nonce" hidden>
+          <div class="page-heading compact-heading">
+            <div><p class="eyebrow">WORKSPACE / 04</p><h1>Tái dùng <span>nonce</span></h1><p class="heading-description">Mô phỏng hai bản ghi ECDSA để nhận biết dấu hiệu dùng lại nonce qua giá trị r.</p></div>
+            <span class="view-code">NONCE<br>SIM / 04</span>
+          </div>
+          <section class="operation-card nonce-controls">
+            <div class="field-stack">
+              <label for="nonce-scenario">Kịch bản mô phỏng</label>
+              <select id="nonce-scenario">
+                <option value="trung_r">Hai tài liệu trùng r (cảnh báo nonce)</option>
+                <option value="khac_r">Hai bản ghi có r khác nhau</option>
+                <option value="lap_ban_ghi">Bản sao cùng một bản ghi</option>
+              </select>
+            </div>
+            <button class="button button-dark" id="simulate-nonce-button" type="button">Chạy mô phỏng <span>→</span></button>
+          </section>
+          <div class="operation-result" id="nonce-result" role="status" aria-live="polite">
+            <span class="result-mark">—</span><div><strong>Chưa chạy mô phỏng</strong><small>POST /api/nonce/simulate</small></div>
+          </div>
+          <div class="record-grid" id="nonce-records" aria-live="polite"></div>
+        </section>
+
+        <section class="view-panel" data-panel="recovery" hidden>
+          <div class="page-heading compact-heading">
+            <div><p class="eyebrow">WORKSPACE / 05</p><h1>Khôi phục <span>khóa bí mật</span></h1><p class="heading-description">Ca TC05 tạo hai chữ ký dùng chung nonce, sau đó xác nhận khóa bí mật khôi phục khớp khóa ban đầu.</p></div>
+            <span class="view-code">RECOVERY<br>TC05 / 05</span>
+          </div>
+          <section class="operation-card">
+            <div class="operation-copy">
+              <span class="operation-icon">d</span>
+              <div><h2>Kiểm thử khôi phục từ nonce trùng</h2><p>Chạy nhóm NHOM_4 qua API bộ kiểm thử. Đây là ca kiểm thử có sẵn; dự án hiện chưa khai báo endpoint khôi phục độc lập.</p></div>
+            </div>
+            <button class="button button-dark" id="recover-key-button" type="button">Chạy ca TC05 <span>→</span></button>
+          </section>
+          <div class="suite-summary" id="recovery-summary" role="status" aria-live="polite" hidden></div>
+          <div class="results-table-wrap" id="recovery-results"></div>
+        </section>
+
+        <section class="view-panel" data-panel="tests" hidden>
+          <div class="page-heading compact-heading">
+            <div><p class="eyebrow">WORKSPACE / 06</p><h1>Bộ <span>kiểm thử</span></h1><p class="heading-description">Tải danh mục, lọc theo nhóm, chọn từng ca và xem kết quả chạy từ FastAPI.</p></div>
+            <span class="view-code">TESTS<br>13 CASES / 06</span>
+          </div>
+          <section class="test-toolbar">
+            <div class="field-stack">
+              <label for="test-group">Nhóm kiểm thử</label>
+              <select id="test-group"><option value="">Tất cả nhóm</option></select>
+            </div>
+            <div class="toolbar-actions">
+              <button class="button button-outline" id="load-tests-button" type="button">Tải danh sách</button>
+              <button class="button button-outline" id="load-latest-results-button" type="button">Kết quả gần nhất</button>
+              <button class="button button-dark" id="run-tests-button" type="button">Chạy kiểm thử <span>→</span></button>
+            </div>
+          </section>
+          <div class="test-case-list" id="test-case-list" aria-live="polite">
+            <p class="empty-state">Chọn “Tải danh sách” để lấy các ca kiểm thử từ API.</p>
+          </div>
+          <div class="suite-summary" id="test-summary" role="status" aria-live="polite" hidden></div>
+          <div class="results-table-wrap" id="test-results"></div>
         </section>
 
         <footer class="page-footer"><span>DT11 · NHÓM 5</span><span>ECDSA / P-256 / SHA-256</span><span>DEMO BUILD 01</span></footer>
