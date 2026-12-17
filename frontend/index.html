@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="index.css">
-  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="index.css?v=2">
+  <script src="app.js?v=2" defer></script>
 </head>
 <body>
   <div class="app-shell">
@@ -260,5 +260,20 @@
     </main>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <dialog class="verification-dialog" id="verification-dialog" aria-labelledby="verification-dialog-title">
+    <div class="verification-dialog-heading">
+      <span class="verification-dialog-mark" id="verification-dialog-mark" aria-hidden="true">✓</span>
+      <div>
+        <p class="eyebrow">KẾT QUẢ XÁC MINH</p>
+        <h2 id="verification-dialog-title">Đang xử lý</h2>
+      </div>
+      <button class="dialog-close" id="verification-dialog-close" type="button" aria-label="Đóng thông báo">×</button>
+    </div>
+    <p class="verification-dialog-message" id="verification-dialog-message"></p>
+    <div class="detail-grid verification-dialog-details" id="verification-dialog-details" hidden></div>
+    <div class="verification-dialog-actions">
+      <button class="button button-dark" id="verification-dialog-ok" type="button">Đóng</button>
+    </div>
+  </dialog>
 </body>
 </html>

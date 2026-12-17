@@ -11,13 +11,29 @@ let toastTimeout;
 apiBaseInput.value = apiBaseUrl;
 
 async function requestApi(path, options = {}) {
-  const response = await fetch(`${apiBaseUrl.replace(/\/+$/, "")}${path}`, {
-    ...options,
-    headers: {
-      ...(options.body ? { "Content-Type": "application/json" } : {}),
-      ...options.headers,
-    },
-  });
+  const { timeoutMs = 30000, ...fetchOptions } = options;
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
+  let response;
+
+  try {
+    response = await fetch(`${apiBaseUrl.replace(/\/+$/, "")}${path}`, {
+      ...fetchOptions,
+      signal: controller.signal,
+      headers: {
+        ...(fetchOptions.body ? { "Content-Type": "application/json" } : {}),
+        ...fetchOptions.headers,
+      },
+    });
+  } catch (error) {
+    if (error.name === "AbortError") {
+      throw new Error(`Yêu cầu quá thời gian chờ (${Math.ceil(timeoutMs / 1000)} giây).`);
+    }
+    throw new Error(`Không kết nối được API tại ${apiBaseUrl}. Hãy kiểm tra máy chủ FastAPI. Chi tiết: ${error.message}`);
+  } finally {
+    window.clearTimeout(timeoutId);
+  }
+
   const responseText = await response.text();
   let data = {};
 
@@ -204,29 +220,61 @@ function appendDetail(container, label, value) {
   container.append(item);
 }
 
+function showVerificationDialog({ title, message, isError = false, details = [] }) {
+  const dialog = document.querySelector("#verification-dialog");
+  const mark = document.querySelector("#verification-dialog-mark");
+  const detailGrid = document.querySelector("#verification-dialog-details");
+
+  dialog.classList.toggle("is-error", isError);
+  mark.textContent = isError ? "×" : "✓";
+  document.querySelector("#verification-dialog-title").textContent = title;
+  document.querySelector("#verification-dialog-message").textContent = message;
+  detailGrid.replaceChildren();
+  details.forEach(([label, value]) => appendDetail(detailGrid, label, value));
+  detailGrid.hidden = details.length === 0;
+  if (!dialog.open) dialog.showModal();
+}
+
 async function verifySignature() {
   const button = document.querySelector("#verify-button");
   const result = document.querySelector("#verification-result");
   const details = document.querySelector("#verification-details");
   details.replaceChildren();
   details.hidden = true;
+  result.classList.remove("is-error", "is-success");
+  result.querySelector(".result-mark").textContent = "…";
+  result.querySelector("strong").textContent = "Đang xác minh chữ ký...";
+  result.querySelector("small").textContent = "Đang gửi yêu cầu đến máy chủ FastAPI.";
   setBusy(button, true, "Đang xác minh...");
 
   try {
     const data = await requestApi("/api/signatures/verify-sample", { method: "POST" });
+    const isError = !data.valid;
+    const title = data.valid ? "Chữ ký hợp lệ" : "Chữ ký không hợp lệ";
+    const message = data.message || title;
+    const resultDetails = [
+      ["VĂN BẢN", data.filename],
+      ["CHỮ KÝ", data.signature_filename],
+      ["KHÓA CÔNG KHAI", data.public_key_filename],
+      ["KÍCH THƯỚC", `${data.document_bytes} bytes · chữ ký ${data.signature_bytes} bytes`],
+    ].filter(([, value]) => value !== undefined && value !== null);
+
     updateOperationResult(result, {
-      title: data.valid ? "Chữ ký hợp lệ" : "Chữ ký không hợp lệ",
-      detail: data.message,
-      isError: !data.valid,
+      title,
+      detail: message,
+      isError,
     });
-    appendDetail(details, "VĂN BẢN", data.filename);
-    appendDetail(details, "CHỮ KÝ", data.signature_filename);
-    appendDetail(details, "KHÓA CÔNG KHAI", data.public_key_filename);
-    appendDetail(details, "KÍCH THƯỚC", `${data.document_bytes} bytes · chữ ký ${data.signature_bytes} bytes`);
-    details.hidden = false;
-    showToast(data.message, !data.valid);
+    resultDetails.forEach(([label, value]) => appendDetail(details, label, String(value)));
+    details.hidden = resultDetails.length === 0;
+    showVerificationDialog({ title, message, isError, details: resultDetails });
+    showToast(message, isError);
   } catch (error) {
     updateOperationResult(result, { title: "Không thể xác minh", detail: error.message, isError: true });
+    showVerificationDialog({
+      title: "Lỗi xác minh",
+      message: error.message,
+      isError: true,
+    });
     showToast(`Xác minh thất bại: ${error.message}`, true);
   } finally {
     setBusy(button, false);
@@ -424,6 +472,7 @@ async function runTests({ group = "", testIds = null, button, summary, results }
     const data = await requestApi("/api/tests/run", {
       method: "POST",
       body: JSON.stringify(payload),
+      timeoutMs: 75000,
     });
     updateSuiteSummary(summary, data);
     renderTestResults(results, data.results);
@@ -521,6 +570,15 @@ document.querySelector("#create-key-button").addEventListener("click", createKey
 document.querySelector("#save-document-button").addEventListener("click", saveDocument);
 document.querySelector("#sign-button").addEventListener("click", signDocument);
 document.querySelector("#verify-button").addEventListener("click", verifySignature);
+document.querySelector("#verification-dialog-close").addEventListener("click", () => {
+  document.querySelector("#verification-dialog").close();
+});
+document.querySelector("#verification-dialog-ok").addEventListener("click", () => {
+  document.querySelector("#verification-dialog").close();
+});
+document.querySelector("#verification-dialog").addEventListener("click", (event) => {
+  if (event.target === event.currentTarget) event.currentTarget.close();
+});
 document.querySelector("#simulate-nonce-button").addEventListener("click", simulateNonce);
 document.querySelector("#recover-key-button").addEventListener("click", recoverPrivateKey);
 document.querySelector("#load-tests-button").addEventListener("click", loadTestCases);

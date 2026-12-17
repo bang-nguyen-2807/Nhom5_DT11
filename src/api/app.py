@@ -1,4 +1,7 @@
+from pathlib import Path
+
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 from src.api.routers.document import router as document
 from src.api.routers.keys import router as keys
 from src.api.routers.tdnonce import router as tdnonce
@@ -22,3 +25,6 @@ app.include_router(signatures)
 app.include_router(xac_minh_chu_ky)
 app.include_router(tdnonce)
 app.include_router(test_suite)
+
+frontend_dir = Path(__file__).resolve().parents[2] / "frontend"
+app.mount("/", StaticFiles(directory=frontend_dir, html=True), name="frontend")
